@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResumeIntel AI case study — Avinash Singh</title>
+<meta name="description" content="How ResumeIntel AI scores resumes and answers questions about them with FAISS, LangGraph, MCP and a local LLM.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232b4bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='15' text-anchor='middle' fill='white'%3EAS%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=24">
+</head>
+<body data-page="case" data-project="ResumeIntel AI">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav"></header>
+
+<main id="main">
+  <header class="band page-head" id="top">
+    <h1>ResumeIntel AI</h1>
+    <p>A resume analysis app with two jobs: score a resume against a job description, and answer questions about it using only what the resume says.</p>
+    <div class="cta" id="caseCta"></div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Model</dt><dd>Qwen3 4B, run locally through Ollama</dd></div>
+    <div><dt>Retrieval</dt><dd>all-MiniLM-L6-v2 embeddings in FAISS</dd></div>
+    <div><dt>Application</dt><dd>FastAPI backend, Next.js interface</dd></div>
+    <div><dt>Status</dt><dd>Runs locally, backend tested in Docker</dd></div>
+  </dl>
+
+  <section class="sec side">
+    <header class="sec-head"><h2>The problem</h2></header>
+    <div class="prose">
+      <p>Recruiters and candidates often compare resumes with job descriptions by hand. Plain keyword matching misses skills that are written differently, such as “ML” and “Machine Learning”, and it says nothing about which requirement is missing.</p>
+      <p>ResumeIntel returns a score together with the reasons behind it: matched skills, missing skills, experience that fits, experience that does not, and what to improve.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="shots" hidden>
+    <header class="sec-head"><h2>The app</h2></header>
+    <div class="case-shots" id="shotList"></div>
+  </section>
+
+  <section class="sec">
+    <header class="sec-head"><h2>Two paths, one resume</h2><p>Scoring and question answering need different things, so they are separate pipelines in the backend.</p></header>
+    <div class="paths" id="paths"></div>
+  </section>
+
+  <section class="sec side">
+    <header class="sec-head"><h2>Design decisions</h2></header>
+    <div class="lines">
+      <div class="line"><h3>The model extracts, plain code scores</h3><p>The LLM turns a job description into five typed fields at temperature 0. Matching and scoring are ordinary Python functions, so every point in the result can be traced and unit tested.</p></div>
+      <div class="line"><h3>Retrieval sits behind MCP</h3><p>The LangGraph agent calls a <code>search_resume</code> tool on an MCP server instead of importing the retriever, so tools can be added without rewiring the agent. The cost: a server process starts for each call.</p></div>
+      <div class="line"><h3>Answers stay inside the resume</h3><p>The prompt allows only retrieved context and asks the model to say when something is not there. Each answer comes back with its source chunks and page numbers.</p></div>
+      <div class="line"><h3>One index per resume</h3><p>Text is split into 800-character chunks with 120 characters of overlap, and each resume gets its own FAISS index. A question about one candidate cannot pull text from another.</p></div>
+      <div class="line"><h3>Local model first</h3><p>Resumes are personal documents, and with Ollama they do not have to be sent to a hosted LLM. The trade-off is that there is no permanent public demo yet.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header class="sec-head"><h2>Try the skill matcher</h2><p>The same rules as the backend, running in this page: normalise, resolve aliases, remove duplicates, compare. Edit either list.</p></header>
+    <div class="matcher">
+      <div class="matcher-in">
+        <label for="mResume">Skills in the resume</label>
+        <textarea id="mResume" rows="3" spellcheck="false">Python, FastAPI, LangChain, ML, Docker</textarea>
+        <label for="mJob">Skills in the job description</label>
+        <textarea id="mJob" rows="3" spellcheck="false">Python, FastAPI, Machine Learning, AWS, Docker</textarea>
+      </div>
+      <div class="matcher-out" role="status">
+        <p class="m-score"><b id="mScore"></b><span id="mCount"></span></p>
+        <div class="m-bar"><i id="mBar"></i></div>
+        <div id="mLists"></div>
+        <p class="m-note">In the full app, skills count for 70% of the overall score and experience for 30%. If a job asks for only one of them, it carries the full weight.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec side">
+    <header class="sec-head"><h2>Testing</h2></header>
+    <div class="prose">
+      <p>The backend has 96 Pytest tests. They cover PDF extraction, job parsing, skill and experience matching, scoring, retrieval, the MCP tools, the agent graph and the API routes.</p>
+      <p>Bad input fails clearly: an empty job description returns 400, a missing resume returns 404, and a PDF without readable text returns 422.</p>
+    </div>
+  </section>
+
+  <section class="sec side">
+    <header class="sec-head"><h2>Limits and next steps</h2></header>
+    <div class="lines">
+      <div class="line"><h3>Matching is literal after aliases</h3><p>“ML” matches “Machine Learning”, but related skills that are not in the alias list do not match yet.</p></div>
+      <div class="line"><h3>Years are not verified</h3><p>A requirement such as “2+ years” is accepted without checking dates in the resume.</p></div>
+      <div class="line"><h3>Retrieval is not measured yet</h3><p>Next on the list: retrieval evaluation, hybrid search and reranking.</p></div>
+    </div>
+  </section>
+  <p class="more-row"><a class="more" href="projects.html">All projects</a></p>
+</main>
+
+<footer id="foot"></footer>
+<script src="data.js?v=24"></script>
+<script src="app.js?v=24"></script>
+</body>
+</html>

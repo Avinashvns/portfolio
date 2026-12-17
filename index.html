@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avinash Singh — Generative AI &amp; Agentic AI Engineer</title>
+<meta name="description" content="Avinash Singh builds LLM applications, RAG systems and agentic workflows.">
+<meta name="theme-color" content="#0b1026">
+<meta property="og:title" content="Avinash Singh — Generative AI &amp; Agentic AI Engineer">
+<meta property="og:description" content="LLM applications, RAG systems and agentic workflows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232b4bff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='800' font-size='15' text-anchor='middle' fill='white'%3EAS%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=24">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav"></header>
+
+<main id="main">
+  <section class="band hero" id="top">
+    <div class="hero-copy">
+      <p class="status" id="idRow"><span id="status"></span></p>
+      <div class="hero-name"><h1 id="name"></h1></div>
+      <p class="role" id="role"></p>
+      <p class="lead" id="intro"></p>
+      <div class="cta" id="cta"></div>
+    </div>
+
+    <section class="probe" aria-labelledby="probeLabel">
+      <label class="probe-label" id="probeLabel" for="probeQuery">Search my projects</label>
+      <div class="probe-field" id="probeField"><input id="probeQuery" type="search" autocomplete="off" spellcheck="false" placeholder="Try a skill, tool or idea"></div>
+      <div class="probe-try" id="probeTry" role="group" aria-label="Example searches"></div>
+      <svg class="map" id="map" viewBox="0 0 480 190" aria-hidden="true"></svg>
+      <ol class="probe-results" id="probeResults"></ol>
+      <p class="sr" role="status" id="probeSay"></p>
+      <p class="probe-foot" id="probeFoot"></p>
+    </section>
+  </section>
+
+  <section class="sec" id="work">
+    <header class="sec-head split"><div><h2>Featured work</h2><p>Projects where I took the idea from data to a running system.</p></div><a class="more" href="projects.html">All projects</a></header>
+    <div class="cards" id="featured"></div>
+  </section>
+
+  <section class="sec side" id="experience">
+    <header class="sec-head"><h2>Experience</h2><a class="more" href="academics.html">Education &amp; certificates</a></header>
+    <div class="lines" id="expList"></div>
+  </section>
+
+  <section class="sec" id="stack">
+    <header class="sec-head split"><div><h2>Stack</h2><p>The tools I reach for.</p></div><a class="more" href="learning.html">Skills &amp; learning</a></header>
+    <dl class="lines loud" id="stackList"></dl>
+  </section>
+
+  <section class="sec side" id="learning">
+    <header class="sec-head"><h2>Learning now</h2><p>What I am building skill in right now.</p></header>
+    <ul class="lines" id="nowChips"></ul>
+  </section>
+
+</main>
+
+<footer id="foot"></footer>
+<script src="data.js?v=24"></script>
+<script src="app.js?v=24"></script>
+</body>
+</html>
